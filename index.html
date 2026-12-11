@@ -74,6 +74,14 @@
     <div class="group">Your order summary</div>
     <textarea id="summary" readonly></textarea>
     <button id="copy">Copy order summary</button><span id="status" class="status"></span>
+    <form id="emailForm" action="https://formsubmit.co/c.w.meyers@gmail.com" method="POST" style="margin-top:8px">
+      <input type="hidden" name="_subject" value="New popcorn order">
+      <input type="hidden" name="_template" value="box">
+      <input type="hidden" name="_next" value="https://cwmeyers-beep.github.io/order-form/?sent=1">
+      <input type="hidden" name="order" id="orderField">
+      <button type="submit" id="send">Send my order</button>
+      <span id="sendMsg" class="status" style="color:#8b1e1e"></span>
+    </form>
   </div>
 
   <footer>These products are homemade and not subject to state inspection.</footer>
@@ -138,6 +146,17 @@
   });
 
   ["cname", "ccontact", "cpickup", "callergy"].forEach(id => document.getElementById(id).addEventListener("input", update));
+  document.getElementById("emailForm").addEventListener("submit", e => {
+    update();
+    const msg = document.getElementById("sendMsg");
+    if (document.getElementById("count").textContent === "0") { e.preventDefault(); msg.textContent = "Pick at least one bag first."; return; }
+    if (!document.getElementById("cname").value.trim() || !document.getElementById("ccontact").value.trim()) { e.preventDefault(); msg.textContent = "Please add your name and phone or email."; return; }
+    document.getElementById("orderField").value = document.getElementById("summary").value;
+  });
+  if (location.search.includes("sent=1")) {
+    const m = document.getElementById("sendMsg");
+    m.style.color = "#1f6b33"; m.textContent = "Thank you! Your order was sent. I'll confirm it soon.";
+  }
   update();
 </script>
 </body>
