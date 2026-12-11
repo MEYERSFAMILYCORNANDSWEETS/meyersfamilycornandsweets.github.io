@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meyers Family Corn and Sweets - Order Calculator</title>
+<meta name="claude:search" content="Order calculator for Meyers Family Corn and Sweets, a home popcorn business in Oakdale, Minnesota. Pick a quantity of each popcorn mix, enter contact and allergy details, see a running total, then copy the order summary. Pickup only, with payment arranged at confirmation.">
+<style>
+  :root { --red:#8b1e1e; --green:#1f6b33; --ink:#1d1d1d; --muted:#666; --line:#e3ddd2; --bg:#fbf8f2; --card:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { color:var(--red); font-size: 1.6rem; margin: 0 0 4px; }
+  .sub { color:var(--muted); margin: 0 0 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .group { font-weight:bold; color:var(--green); margin: 12px 0 6px; text-transform: uppercase; font-size: .8rem; letter-spacing: .05em; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:none; }
+  .name { flex:1; min-width:0; }
+  .name strong { display:block; }
+  .name span { color:var(--muted); font-size:.9rem; }
+  .price { white-space:nowrap; font-weight:bold; width:64px; text-align:right; }
+  select { font-size:1rem; padding:6px 8px; width:72px; border:1px solid #bbb; border-radius:6px; background:#fff; }
+  .toggle { display:flex; align-items:center; gap:10px; font-weight:bold; cursor:pointer; }
+  .toggle input { width:20px; height:20px; }
+  .totals div { display:flex; justify-content:space-between; padding:4px 0; }
+  .totals .grand { font-size:1.3rem; font-weight:bold; border-top:2px solid var(--line); margin-top:8px; padding-top:8px; }
+  .note { color:var(--muted); font-size:.85rem; margin-top:10px; }
+  textarea { width:100%; min-height:160px; font-family: monospace; font-size:.9rem; border:1px solid #bbb; border-radius:6px; padding:8px; }
+  button { background:var(--green); color:#fff; border:none; border-radius:6px; padding:10px 16px; font-size:1rem; font-weight:bold; cursor:pointer; margin-top:8px; }
+  button.secondary { background:#777; }
+  .status { color:var(--green); font-weight:bold; margin-left:10px; }
+  footer { color:var(--muted); font-size:.8rem; text-align:center; margin-top:24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Meyers Family Corn and Sweets</h1>
+  <p class="sub">Pick how many of each bag you'd like. The total updates as you go.</p>
+
+  <div class="card">
+    <div class="group">Medium bags (7x10)</div>
+    <div class="row"><div class="name"><strong>Regular</strong><span>Plain popped corn</span></div><div class="price" data-price="2.50">$2.50</div><select data-item="Regular (M)"></select></div>
+    <div class="row"><div class="name"><strong>Cheddar Corn</strong></div><div class="price" data-price="4.00">$4.00</div><select data-item="Cheddar (M)"></select></div>
+    <div class="row"><div class="name"><strong>Reindeer Mix</strong><span>Holiday snack mix</span></div><div class="price" data-price="8.00">$8.00</div><select data-item="Reindeer Mix (M)"></select></div>
+    <div class="row"><div class="name"><strong>Caramel Corn</strong></div><div class="price" data-price="6.00">$6.00</div><select data-item="Caramel Corn (M)"></select></div>
+    <div class="row"><div class="name"><strong>Cheddar &amp; Caramel Mix</strong></div><div class="price" data-price="6.00">$6.00</div><select data-item="Cheddar &amp; Caramel Mix (M)"></select></div>
+    <div class="row"><div class="name"><strong>Meyers Mix</strong><span>Regular, cheddar and caramel</span></div><div class="price" data-price="6.00">$6.00</div><select data-item="Meyers Mix (M)"></select></div>
+
+    <div class="group">Large bags (8x12)</div>
+    <div class="row"><div class="name"><strong>Caramel Corn</strong></div><div class="price" data-price="9.00">$9.00</div><select data-item="Caramel Corn (L)"></select></div>
+    <div class="row"><div class="name"><strong>Cheddar &amp; Caramel Mix</strong></div><div class="price" data-price="10.00">$10.00</div><select data-item="Cheddar &amp; Caramel Mix (L)"></select></div>
+    <div class="row"><div class="name"><strong>Meyers Mix</strong><span>Regular, cheddar and caramel</span></div><div class="price" data-price="10.00">$10.00</div><select data-item="Meyers Mix (L)"></select></div>
+  </div>
+
+  <div class="card">
+    <div class="group">Your details</div>
+    <label style="display:block;margin-bottom:10px">Name<br><input type="text" id="cname" style="width:100%;font-size:1rem;padding:8px;border:1px solid #bbb;border-radius:6px"></label>
+    <label style="display:block;margin-bottom:10px">Phone or email<br><input type="text" id="ccontact" style="width:100%;font-size:1rem;padding:8px;border:1px solid #bbb;border-radius:6px"></label>
+    <label style="display:block;margin-bottom:10px">Preferred pickup day or time<br><input type="text" id="cpickup" style="width:100%;font-size:1rem;padding:8px;border:1px solid #bbb;border-radius:6px"></label>
+    <label style="display:block">Allergies or dietary notes (please list any allergies)<br><textarea id="callergy" style="min-height:70px"></textarea></label>
+  </div>
+
+  <div class="card">
+    <div class="totals">
+      <div><span>Bags</span><span id="count">0</span></div>
+      <div><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+      <div class="grand"><span>Estimated total</span><span id="total">$0.00</span></div>
+    </div>
+    <p class="note">Discounts are applied when we confirm your order. Orders are pickup only. Totals shown here are estimates. You'll get a confirmed total and a payment request from me before pickup.</p>
+  </div>
+
+  <div class="card">
+    <div class="group">Your order summary</div>
+    <textarea id="summary" readonly></textarea>
+    <button id="copy">Copy order summary</button><span id="status" class="status"></span>
+  </div>
+
+  <footer>These products are homemade and not subject to state inspection.</footer>
+</div>
+
+<script>
+  const items = [
+    ["Regular (M)", 2.50], ["Cheddar (M)", 4.00], ["Reindeer Mix (M)", 8.00],
+    ["Caramel Corn (M)", 6.00], ["Cheddar & Caramel Mix (M)", 6.00], ["Meyers Mix (M)", 6.00],
+    ["Caramel Corn (L)", 9.00], ["Cheddar & Caramel Mix (L)", 10.00], ["Meyers Mix (L)", 10.00]
+  ];
+  const fmt = n => (n < 0 ? "-" : "") + "$" + Math.abs(n).toFixed(2);
+
+  // Build the quantity dropdowns (blank = 0)
+  document.querySelectorAll("select[data-item]").forEach(sel => {
+    sel.innerHTML = '<option value="0">0</option>' +
+      [1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}">${n}</option>`).join("");
+    sel.addEventListener("change", update);
+  });
+
+  function update() {
+    let count = 0, subtotal = 0, lines = [];
+    document.querySelectorAll("select[data-item]").forEach(sel => {
+      const qty = parseInt(sel.value, 10);
+      if (qty > 0) {
+        const item = items.find(i => i[0] === sel.dataset.item);
+        count += qty;
+        subtotal += qty * item[1];
+        lines.push(`${qty} x ${item[0]} @ ${fmt(item[1])} = ${fmt(qty * item[1])}`);
+      }
+    });
+    const total = subtotal;
+
+    document.getElementById("count").textContent = count;
+    document.getElementById("subtotal").textContent = fmt(subtotal);
+    document.getElementById("total").textContent = fmt(total);
+
+    const field = id => document.getElementById(id).value.trim() || "(not given)";
+    let text = "Meyers Family Corn and Sweets - Pickup order\n";
+    text += "Name: " + field("cname") + "\n";
+    text += "Phone or email: " + field("ccontact") + "\n";
+    text += "Pickup: " + field("cpickup") + "\n";
+    text += "Allergies or dietary notes: " + field("callergy") + "\n\n";
+    text += lines.length ? lines.join("\n") : "(no items selected)";
+    text += `\n\nSubtotal: ${fmt(subtotal)}`;
+    text += `\nEstimated total: ${fmt(total)}`;
+    text += "\nDiscounts are applied when the order is confirmed.";
+    document.getElementById("summary").value = text;
+  }
+
+  document.getElementById("copy").addEventListener("click", async () => {
+    const box = document.getElementById("summary");
+    const status = document.getElementById("status");
+    try {
+      await navigator.clipboard.writeText(box.value);
+      status.textContent = "Copied!";
+    } catch (e) {
+      box.select();
+      status.textContent = "Press Ctrl+C (Cmd+C on Mac) to copy";
+    }
+    setTimeout(() => status.textContent = "", 3000);
+  });
+
+  ["cname", "ccontact", "cpickup", "callergy"].forEach(id => document.getElementById(id).addEventListener("input", update));
+  update();
+</script>
+</body>
+</html>
