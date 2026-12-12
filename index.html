@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meyers Family Corn and Sweets - Order Calculator</title>
-<meta name="claude:search" content="Order calculator for Meyers Family Corn and Sweets, a home popcorn business in Oakdale, Minnesota. Pick a quantity of each popcorn mix, enter contact and allergy details, see a running total, then copy the order summary. Pickup only, with payment arranged at confirmation.">
+<meta name="claude:search" content="Order calculator for Meyers Family Corn and Sweets, a home popcorn business in Oakdale, Minnesota. Pick a quantity of each popcorn mix, enter contact and allergy details, see a running total, then send the order. A receipt can be emailed or texted to yourself. Pickup only, with payment arranged at confirmation.">
 <style>
   :root { --red:#8b1e1e; --green:#1f6b33; --ink:#1d1d1d; --muted:#666; --line:#e3ddd2; --bg:#fbf8f2; --card:#fff; }
   * { box-sizing: border-box; }
@@ -21,17 +21,18 @@
   .name span { color:var(--muted); font-size:.9rem; }
   .price { white-space:nowrap; font-weight:bold; width:64px; text-align:right; }
   select { font-size:1rem; padding:6px 8px; width:72px; border:1px solid #bbb; border-radius:6px; background:#fff; }
-  .toggle { display:flex; align-items:center; gap:10px; font-weight:bold; cursor:pointer; }
-  .toggle input { width:20px; height:20px; }
   .totals div { display:flex; justify-content:space-between; padding:4px 0; }
   .totals .grand { font-size:1.3rem; font-weight:bold; border-top:2px solid var(--line); margin-top:8px; padding-top:8px; }
   .note { color:var(--muted); font-size:.85rem; margin-top:10px; }
   textarea { width:100%; min-height:160px; font-family: monospace; font-size:.9rem; border:1px solid #bbb; border-radius:6px; padding:8px; }
-  button { background:var(--green); color:#fff; border:none; border-radius:6px; padding:10px 16px; font-size:1rem; font-weight:bold; cursor:pointer; margin-top:8px; }
-  button.secondary { background:#777; }
-  .status { color:var(--green); font-weight:bold; margin-left:10px; }
+  button, a.btn { display:inline-block; background:var(--green); color:#fff; border:none; border-radius:6px; padding:10px 16px; font-size:1rem; font-weight:bold; cursor:pointer; margin-top:8px; text-decoration:none; }
+  button.secondary, a.btn.secondary { background:#777; }
+  .status { font-weight:bold; margin-left:10px; }
   .banner { width:100%; height:auto; border-radius:10px; display:block; margin-bottom:14px; }
   .about p { margin:0 0 10px; line-height:1.5; }
+  .receipt pre { background:#faf7f0; border:1px solid var(--line); border-radius:6px; padding:12px; white-space:pre-wrap; word-wrap:break-word; font-family: monospace; font-size:.9rem; margin:8px 0 0; }
+  .receipt .thanks { color:var(--green); font-weight:bold; font-size:1.15rem; margin:0 0 6px; }
+  .actions a.btn, .actions button { margin-right:8px; }
   footer { color:var(--muted); font-size:.8rem; text-align:center; margin-top:24px; }
 </style>
 </head>
@@ -47,6 +48,7 @@
     <p style="margin-bottom:0"><strong>Want some to take home?</strong> Pick how many of each bag you'd like below. The total updates as you go.</p>
   </div>
 
+  <div id="orderArea">
   <div class="card">
     <div class="group">Medium bags (7x10)</div>
     <div class="row"><div class="name"><strong>Regular</strong><span>Plain popped corn</span></div><div class="price" data-price="2.50">$2.50</div><select data-item="Regular (M)"></select></div>
@@ -77,18 +79,25 @@
       <div class="grand"><span>Estimated total</span><span id="total">$0.00</span></div>
     </div>
     <p class="note">Discounts are applied when we confirm your order. Orders are pickup only. Totals shown here are estimates. You'll get a confirmed total and a payment request from me before pickup.</p>
-  </div>
-
-  <div class="card">
-    <div class="group">Your order summary</div>
-    <textarea id="summary" readonly></textarea>
-    <button id="copy">Copy order summary</button><span id="status" class="status"></span>
     <form id="emailForm" action="https://formspree.io/f/moewekaw" method="POST" style="margin-top:8px">
       <input type="hidden" name="_subject" value="New popcorn order">
       <input type="hidden" name="order" id="orderField">
+      <textarea id="summary" readonly style="display:none"></textarea>
       <button type="submit" id="send">Send my order</button>
       <span id="sendMsg" class="status" style="color:#8b1e1e"></span>
     </form>
+  </div>
+  </div>
+
+  <div class="card receipt" id="receiptCard" style="display:none">
+    <p class="thanks">Thank you! Your order was sent.</p>
+    <p style="margin:0 0 8px">I'll confirm your total and pickup soon. Here is your receipt. You can send yourself a copy:</p>
+    <pre id="receiptText"></pre>
+    <div class="actions">
+      <a class="btn" id="emailCopy" href="#">Email myself a copy</a>
+      <a class="btn" id="textCopy" href="#">Text myself a copy</a>
+      <button type="button" class="secondary" id="newOrder">Place another order</button>
+    </div>
   </div>
 
   <footer>These products are homemade and not subject to state inspection.<br>Minnesota Registered Cottage Food Producer, Reg. No. 20305646</footer>
@@ -139,20 +148,24 @@
     document.getElementById("summary").value = text;
   }
 
-  document.getElementById("copy").addEventListener("click", async () => {
-    const box = document.getElementById("summary");
-    const status = document.getElementById("status");
-    try {
-      await navigator.clipboard.writeText(box.value);
-      status.textContent = "Copied!";
-    } catch (e) {
-      box.select();
-      status.textContent = "Press Ctrl+C (Cmd+C on Mac) to copy";
-    }
-    setTimeout(() => status.textContent = "", 3000);
-  });
+  function showReceipt() {
+    const text = document.getElementById("summary").value;
+    const contact = document.getElementById("ccontact").value.trim();
+    const isEmail = contact.indexOf("@") > -1;
+    const digits = contact.replace(/\D/g, "");
+    const isPhone = !isEmail && digits.length >= 10;
+    const enc = encodeURIComponent(text);
+    document.getElementById("receiptText").textContent = text;
+    document.getElementById("emailCopy").href = "mailto:" + (isEmail ? contact : "") + "?subject=" + encodeURIComponent("My Meyers Family Corn and Sweets order") + "&body=" + enc;
+    document.getElementById("textCopy").href = "sms:" + (isPhone ? digits : "") + "?&body=" + enc;
+    document.getElementById("orderArea").style.display = "none";
+    const card = document.getElementById("receiptCard");
+    card.style.display = "block";
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   ["cname", "ccontact", "cpickup", "callergy"].forEach(id => document.getElementById(id).addEventListener("input", update));
+  document.getElementById("newOrder").addEventListener("click", () => location.reload());
   document.getElementById("emailForm").addEventListener("submit", async e => {
     e.preventDefault();
     update();
@@ -165,10 +178,10 @@
     btn.disabled = true; msg.textContent = "Sending...";
     try {
       const r = await fetch(e.target.action, { method: "POST", body: new FormData(e.target), headers: { Accept: "application/json" } });
-      if (r.ok) { msg.style.color = "#1f6b33"; msg.textContent = "Thank you! Your order was sent. I'll confirm it soon."; }
-      else { msg.textContent = "Sorry, that didn't send. Please use Copy order summary and text or email it to me."; btn.disabled = false; }
+      if (r.ok) { showReceipt(); }
+      else { msg.textContent = "Sorry, that didn't send. Please try again in a moment."; btn.disabled = false; }
     } catch (err) {
-      msg.textContent = "Sorry, that didn't send. Please use Copy order summary and text or email it to me."; btn.disabled = false;
+      msg.textContent = "Sorry, that didn't send. Please check your connection and try again."; btn.disabled = false;
     }
   });
   update();
