@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meyers Family Corn and Sweets - Order Calculator</title>
-<meta name="claude:search" content="Order calculator for Meyers Family Corn and Sweets, a home popcorn business in Oakdale, Minnesota. Pick a quantity of each popcorn mix, enter contact and allergy details, see a running total, then send the order. A receipt can be emailed or texted to yourself. Pickup only, with payment arranged at confirmation.">
+<meta name="claude:search" content="Order calculator for Meyers Family Corn and Sweets, a home popcorn business in Oakdale, Minnesota. Pick a quantity of each popcorn mix, enter contact and allergy details, see a running total, then send the order. A receipt can be emailed or texted to yourself. Pickup only, with payment by Venmo or cash after the order is confirmed.">
 <style>
   :root { --red:#8b1e1e; --green:#1f6b33; --ink:#1d1d1d; --muted:#666; --line:#e3ddd2; --bg:#fbf8f2; --card:#fff; }
   * { box-sizing: border-box; }
@@ -78,7 +78,7 @@
       <div><span>Subtotal</span><span id="subtotal">$0.00</span></div>
       <div class="grand"><span>Estimated total</span><span id="total">$0.00</span></div>
     </div>
-    <p class="note">Discounts are applied when we confirm your order. Orders are pickup only. Totals shown here are estimates. You'll get a confirmed total and a payment request from me before pickup.</p>
+    <p class="note">Discounts are applied when we confirm your order. Orders are pickup only. Totals shown here are estimates. You'll get a confirmed total from me before pickup. Pay then by Venmo (@MeyersFamilyCornAndSweets) or with cash at pickup.</p>
     <form id="emailForm" action="https://formspree.io/f/moewekaw" method="POST" style="margin-top:8px">
       <input type="hidden" name="_subject" value="New popcorn order">
       <input type="hidden" name="order" id="orderField">
@@ -93,6 +93,7 @@
     <p class="thanks">Thank you! Your order was sent.</p>
     <p style="margin:0 0 8px">I'll confirm your total and pickup soon. Here is your receipt. You can send yourself a copy:</p>
     <pre id="receiptText"></pre>
+    <p style="margin:12px 0 0"><strong>Payment:</strong> once I confirm your total, pay by Venmo to <a href="https://venmo.com/u/MeyersFamilyCornAndSweets" target="_blank" rel="noopener">@MeyersFamilyCornAndSweets</a> or pay cash at pickup.</p>
     <div class="actions">
       <a class="btn" id="emailCopy" href="#">Email myself a copy</a>
       <a class="btn" id="textCopy" href="#">Text myself a copy</a>
