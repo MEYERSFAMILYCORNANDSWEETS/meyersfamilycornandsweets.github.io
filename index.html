@@ -73,7 +73,8 @@
   <div class="card">
     <div class="group">Your details</div>
     <label style="display:block;margin-bottom:10px">Name<br><input type="text" id="cname" style="width:100%;font-size:1rem;padding:8px;border:1px solid #bbb;border-radius:6px"></label>
-    <label style="display:block;margin-bottom:10px">Phone or email<br><input type="text" id="ccontact" style="width:100%;font-size:1rem;padding:8px;border:1px solid #bbb;border-radius:6px"></label>
+    <label style="display:block;margin-bottom:10px">Email (so we can confirm your order)<br><input type="email" id="cemail" name="email" required style="width:100%;font-size:1rem;padding:8px;border:1px solid #bbb;border-radius:6px"></label>
+    <label style="display:block;margin-bottom:10px">Phone (optional)<br><input type="tel" id="cphone" style="width:100%;font-size:1rem;padding:8px;border:1px solid #bbb;border-radius:6px"></label>
     <label style="display:block;margin-bottom:10px">Preferred pickup day or time<br><input type="text" id="cpickup" style="width:100%;font-size:1rem;padding:8px;border:1px solid #bbb;border-radius:6px"></label>
     <label style="display:block">Allergies or dietary notes (please list any allergies)<br><textarea id="callergy" style="min-height:70px"></textarea></label>
   </div>
@@ -154,7 +155,8 @@
     let text = "Meyers Family Corn and Sweets - Pickup order\n";
     text += "Order #: " + ORDER_NO + "\n";
     text += "Name: " + field("cname") + "\n";
-    text += "Phone or email: " + field("ccontact") + "\n";
+    text += "Email: " + field("cemail") + "\n";
+    text += "Phone: " + field("cphone") + "\n";
     text += "Pickup: " + field("cpickup") + "\n";
     text += "Allergies or dietary notes: " + field("callergy") + "\n\n";
     text += lines.length ? lines.join("\n") : "(no items selected)";
@@ -166,10 +168,10 @@
 
   function showReceipt() {
     const text = document.getElementById("summary").value;
-    const contact = document.getElementById("ccontact").value.trim();
+    const contact = document.getElementById("cemail").value.trim();
     const isEmail = contact.indexOf("@") > -1;
-    const digits = contact.replace(/\D/g, "");
-    const isPhone = !isEmail && digits.length >= 10;
+    const digits = document.getElementById("cphone").value.replace(/\D/g, "");
+    const isPhone = digits.length >= 10;
     const enc = encodeURIComponent(text);
     document.getElementById("receiptText").textContent = text;
     document.getElementById("emailCopy").href = "mailto:" + (isEmail ? contact : "") + "?subject=" + encodeURIComponent("My Meyers Family Corn and Sweets order") + "&body=" + enc;
@@ -180,7 +182,7 @@
     card.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  ["cname", "ccontact", "cpickup", "callergy"].forEach(id => document.getElementById(id).addEventListener("input", update));
+  ["cname", "cemail", "cphone", "cpickup", "callergy"].forEach(id => document.getElementById(id).addEventListener("input", update));
   document.getElementById("newOrder").addEventListener("click", () => location.reload());
   document.getElementById("emailForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -188,7 +190,7 @@
     const msg = document.getElementById("sendMsg");
     msg.style.color = "#8b1e1e";
     if (document.getElementById("count").textContent === "0") { msg.textContent = "Pick at least one bag first."; return; }
-    if (!document.getElementById("cname").value.trim() || !document.getElementById("ccontact").value.trim()) { msg.textContent = "Please add your name and phone or email."; return; }
+    if (!document.getElementById("cname").value.trim() || document.getElementById("cemail").value.indexOf("@") < 1) { msg.textContent = "Please add your name and a valid email."; return; }
     document.getElementById("orderField").value = document.getElementById("summary").value;
     const btn = document.getElementById("send");
     btn.disabled = true; msg.textContent = "Sending...";
