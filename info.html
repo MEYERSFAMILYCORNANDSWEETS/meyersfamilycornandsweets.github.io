@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meyers Family Corn and Sweets - Our Popcorn</title>
+<style>
+  :root { --red:#8b1e1e; --green:#1f6b33; --ink:#1d1d1d; --muted:#666; --line:#e3ddd2; --bg:#fbf8f2; --card:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { color:var(--red); font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { color:var(--red); font-size: 1.2rem; margin: 0 0 6px; }
+  .sub { color:var(--muted); margin: 0 0 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .item { display:flex; gap:14px; align-items:flex-start; }
+  .pic { width:140px; height:186px; object-fit:cover; border-radius:10px; flex:none; border:1px solid var(--line); }
+  .txt p { margin: 0 0 8px; line-height:1.4; }
+  .allergy { color:var(--muted); font-size:.85rem; }
+  a.btn { display:inline-block; background:var(--green); color:#fff; border-radius:6px; padding:10px 16px; font-size:1rem; font-weight:bold; text-decoration:none; }
+  .center { text-align:center; margin: 18px 0; }
+  .note { color:var(--muted); font-size:.85rem; }
+  footer { color:var(--muted); font-size:.8rem; text-align:center; margin-top:24px; }
+  @media (max-width:480px) { .item { flex-direction:column; } .pic { width:100%; height:auto; aspect-ratio:3/4; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Our Popcorn</h1>
+  <p class="sub">Meyers Family Corn and Sweets, small-batch popcorn from Oakdale, Minnesota</p>
+  <div class="center"><a class="btn" href="./">Place an order</a></div>
+  <div class="card item">
+    <img class="pic" src="regular-popcorn.jpg" alt="Regular" loading="lazy">
+    <div class="txt"><h2>Regular</h2><p>Our plain butter-salt style popcorn: light, crunchy and popped fresh in coconut oil. The one everybody reaches for first.</p><p class="allergy"><strong>Allergy info:</strong> Contains coconut. Seasoned with a salt blend that includes Yellow 5 and Yellow 6 dyes.</p></div>
+  </div>
+  <div class="card item">
+    <img class="pic" src="cheddar-popcorn.jpg" alt="Cheddar Corn" loading="lazy">
+    <div class="txt"><h2>Cheddar Corn</h2><p>Fresh popcorn tossed with butter and real cheddar cheese powder for a savory, cheesy crunch.</p><p class="allergy"><strong>Allergy info:</strong> Contains milk and coconut.</p></div>
+  </div>
+  <div class="card item">
+    <img class="pic" src="caramel-corn.jpg" alt="Caramel Corn" loading="lazy">
+    <div class="txt"><h2>Caramel Corn</h2><p>Our own family recipe: popcorn coated in buttery brown sugar caramel. Sweet, crisp and not sticky.</p><p class="allergy"><strong>Allergy info:</strong> Contains milk and coconut. Made with a salt blend that includes Yellow 5 and Yellow 6 dyes.</p></div>
+  </div>
+  <div class="card item">
+    <img class="pic" src="cheddar-caramel-mix.jpg" alt="Cheddar and Caramel Mix" loading="lazy">
+    <div class="txt"><h2>Cheddar &amp; Caramel Mix</h2><p>The Chicago-style favorite: sweet caramel corn and salty cheddar corn in the same bag.</p><p class="allergy"><strong>Allergy info:</strong> Contains milk and coconut. Includes Yellow 5 and Yellow 6 dyes.</p></div>
+  </div>
+  <div class="card item">
+    <img class="pic" src="meyers-mix.jpg" alt="Meyers Mix" loading="lazy">
+    <div class="txt"><h2>Meyers Mix</h2><p>Our house mix of all three: regular, cheddar and caramel popcorn together, so everyone gets a bit of everything.</p><p class="allergy"><strong>Allergy info:</strong> Contains milk and coconut. Includes Yellow 5 and Yellow 6 dyes.</p></div>
+  </div>
+  <div class="card item">
+    <img class="pic" src="reindeer-mix.jpg" alt="Reindeer Mix" loading="lazy">
+    <div class="txt"><h2>Reindeer Mix</h2><p>Amy's holiday snack mix, a limited-time offering. A crunchy, sweet-and-savory mix with pretzels, crackers, cereal and pecans in a buttery maple seasoning with a little kick.</p><p class="allergy"><strong>Allergy info:</strong> Contains wheat, milk and pecans (tree nuts). Made with Worcestershire sauce. Please ask us about other ingredients.</p></div>
+  </div>
+  <p class="note">Everything is made in a home kitchen that also handles milk, wheat, tree nuts and other common allergens, so we cannot promise any item is free of them. Each bag has a label with its ingredients. If you have an allergy, please tell us when you order.</p>
+  <div class="center"><a class="btn" href="./">Place an order</a></div>
+  <footer>These products are homemade and not subject to state inspection.<br>Minnesota Registered Cottage Food Producer, Reg. No. 20305646</footer>
+</div>
+</body>
+</html>
